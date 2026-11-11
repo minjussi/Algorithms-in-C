@@ -6,7 +6,7 @@ int k; /*서열 개수*/
 char input[5][76]; /*개수 최대 5, 서열 최대 글자 75*/
 int len[5]; /*각 서열의 길이 정보*/
 size_t total = 1; /*D 표 전체 크기*/
-size_t stride[5]; /*각 서열의 시작점 표시*/
+size_t stride[5]; /**/
 char result[6][400]; /*출력 결과 저장*/
 
 void dp(unsigned char *D) {
@@ -37,9 +37,12 @@ void dp(unsigned char *D) {
                         for (i = 0; i < k; i++) {
                             if (idxs[i] == 0) zero = 1;
                         }
-                        if (zero) {
+
+                        if (zero) { 
                             D[idx] = 0;
                         } else {
+                            /*같은 위치에 같은 문자가 있는지 찾기
+                            하나라도 다르면 same = 0*/
                             same = 1;
                             ch = input[0][idxs[0]-1];
                             for (i = 1; i < k; i++) {
@@ -52,7 +55,8 @@ void dp(unsigned char *D) {
                                     d -= stride[i];
                                 }
                                 D[idx] = D[d] + 1;
-                            } else {
+                            } else { /*최댓값을 찾아서 그 값으로 채우기
+                                이때 최댓값은 ???*/
                                 max_val = 0;
                                 for (i = 0; i < k; i++) {
                                     if (D[idx - stride[i]] > max_val) max_val = D[idx - stride[i]];
@@ -73,43 +77,66 @@ int traceback(unsigned char *D) {
     int i, j, keep, same;
     char ch;
     int idxs[5]; /*뒤에서부터 시작*/
-    size_t idx = total-1;
-    int cols = 0;
+    size_t idx = total-1; /*D의 마지막 칸부터 시작*/
+    int cols = 0; /*출력을 위해 열 개수를 반환*/
 
     for (i = 0; i < k; i++) {
         idxs[i] = len[i];
     }
 
     while (1) {
-        /*break condition*/
+        /*종료 조건부터 설정*/
         keep = 0;
-        for (i = 0; i < k; i++) {
+        same = 1;
+        for (i = 0; i < k; i++) { 
+            /*모든 idxs[i] 값이 0이 되면 break
+            idxs[i] <= 0 이면 same = 0으로 둬서
+            비교를 못하게 만들기*/
             if (idxs[i] > 0)  keep = 1;
+            else same = 0;
         }
         
         if (!keep) break;
 
-        /**/
-        same = 1;
-        for (i = 0; i < k; i++) {
-            if (idxs[i] == 0) same = 0;
-        }
-
+        /*글자가 모두 같은가?*/
         if (same) {
             ch = input[0][idxs[0]-1];
+            for (i = 1; i < k; i++) {
+                if (input[i][idxs[i]-1] != ch) same = 0;
+            }
+        }
 
+        if (same) { /*글자가 모두 같으면*/
             for (i = 0; i < k; i++) {
                 result[i][cols] = input[i][idxs[i]-1];
             }
             result[k][cols] = '*';
 
-        } else {
             for (i = 0; i < k; i++) {
+                /*대각선 이동 !!*/
+                idxs[i]--;
+                idx -= stride[i];
+            }
+        } else { /*하나라도 다르면 값이 같은 이웃으로*/
+            /*i가 이동할 서열 번호 찾기
+            i는 찾은 서열 번호*/
+            for (i = 0; i < k; i++) {
+                /*i번 서열에 글자가 남아 있고
+                이 칸에 있는 값을 준 이웃을 찾기*/
                 if (idxs[i] > 0 && D[idx - stride[i]] == D[idx]) break;
             }
 
+            for (j = 0; j < k; j++) {
+                result[j][cols] = '-';
+            }
+            /*i번만 글자로 채우고*/
+            result[i][cols] = input[i][idxs[i]-1];
+            /*나머지는 *가 아니므로 빈칸*/
+            result[k][cols] = ' ';
+            /*i번 좌표만 -1*/
+            idxs[i]--;
+            idx -= stride[i];
         }
-
         cols++;
     }
 
@@ -117,7 +144,7 @@ int traceback(unsigned char *D) {
 }
 
 
-int main() {
+int main(void) {
 
     FILE *in, *out;
 
@@ -146,6 +173,8 @@ int main() {
 
     dp(D);
     cols = traceback(D);
+
+    /*결과를 바탕으로 한 글자씩 출력*/
     for (i = 0; i <= k; i++) {
         for (c = cols-1; c >= 0; c--) {
             fputc(result[i][c], out);
