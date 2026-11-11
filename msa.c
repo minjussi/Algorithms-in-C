@@ -6,7 +6,7 @@ int k; /*서열 개수*/
 char input[5][76]; /*개수 최대 5, 서열 최대 글자 75*/
 int len[5]; /*각 서열의 길이 정보*/
 size_t total = 1; /*D 표 전체 크기*/
-size_t stride[5]; /**/
+size_t stride[5]; /*좌표가 1 늘면 D에서 몇 칸 건너뛰는지 미리 계산*/
 char result[6][400]; /*출력 결과 저장*/
 
 void dp(unsigned char *D) {
@@ -56,7 +56,7 @@ void dp(unsigned char *D) {
                                 }
                                 D[idx] = D[d] + 1;
                             } else { /*최댓값을 찾아서 그 값으로 채우기
-                                이때 최댓값은 ???*/
+                                이때 최댓값은 k개 이웃 중 가장 큰 값*/
                                 max_val = 0;
                                 for (i = 0; i < k; i++) {
                                     if (D[idx - stride[i]] > max_val) max_val = D[idx - stride[i]];
